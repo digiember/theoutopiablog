@@ -18,6 +18,8 @@ from datetime import date, datetime, timezone
 # ─────────────────────────────────────────────
 
 SITE_TITLE = "无何有"
+SITE_ENGLISH_TITLE = "THE OUTOPIA"
+SITE_SUBTITLE = "一处不必有用的地方"
 SITE_URL = "https://theoutopia.com"   # 你的域名，末尾不要斜杠
 AUTHOR = ""                            # 可留空
 DESCRIPTION = ""                       # 可留空，用于 RSS
@@ -26,10 +28,9 @@ POSTS_DIR = "posts"
 STATIC_DIR = "static"    # 图片等原样拷贝到站点根目录
 OUT_DIR = "site"
 
-# 首页里，两篇文章之间的留白 = 它们相隔的天数
-DAYS_TO_PX = 3.0     # 一天几像素
-GAP_MIN = 18         # 最小间距
-GAP_MAX = 170        # 最大间距（免得停更一年把页面撑爆）
+# 首页保留日期间隔感，但长时间停更不拉出大段空白。
+GAP_MIN = 7
+GAP_MAX = 37
 
 
 # ─────────────────────────────────────────────
@@ -211,18 +212,21 @@ BASE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{TITLE}}</title>
 <link rel="alternate" type="application/rss+xml" title="{{SITE}}" href="/feed.xml">
+<link rel="stylesheet" href="/fonts/wenkai.css">
 <style>
 :root{
-  --ground:#efece5;
-  --ink:#2b2924;
-  --ink-soft:#5d594f;
-  --ink-faint:#9a958a;
-  --rule:#d8d3c8;
+  --ground:#edf0e8;
+  --ink:#535e51;
+  --ink-title:#435143;
+  --ink-soft:#5b6658;
+  --ink-faint:#53614f;
+  --rule:#cbd4c6;
+  --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","Source Han Serif",Georgia,"Times New Roman",serif;
   --measure:34em;
 }
 @media (prefers-color-scheme:dark){
-  :root{ --ground:#191816; --ink:#d6d1c6; --ink-soft:#9d988c;
-         --ink-faint:#6b6659; --rule:#33312c; }
+  :root{ --ground:#202621; --ink:#c6d0c2; --ink-title:#e0e9dc; --ink-soft:#aebcac;
+         --ink-faint:#a4b09f; --rule:#414e41; }
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -230,16 +234,19 @@ body{
   margin:0;
   background:var(--ground);
   color:var(--ink);
-  font-family:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",
-              "Source Han Serif",Georgia,"Times New Roman",serif;
+  font-family:"LXGW WenKai",var(--serif);
   font-size:18px;
   line-height:1.9;
   text-rendering:optimizeLegibility;
   -webkit-font-smoothing:antialiased;
 }
-.wrap{max-width:var(--measure);margin:0 auto;padding:11vh 1.5rem 22vh}
+.wrap{max-width:var(--measure);margin:0 auto;padding:clamp(44px,9vh,82px) 1.5rem 12vh}
 
-/* 站名：疏排，是全站唯一一处“设计” */
+/* 首页保留宋体站名，正文与目录用文楷。 */
+.masthead{margin:0 0 23px;padding:0 0 17px;border-bottom:1px solid var(--rule)}
+.imprint{font:500 10px/1.4 var(--serif);letter-spacing:.22em;color:var(--ink-faint)}
+.masthead h1{font:400 32px/1.22 var(--serif);letter-spacing:.055em;margin:7px 0 5px;color:var(--ink-title)}
+.masthead p{font-size:15px;line-height:1.65;color:var(--ink-soft);margin:0}
 .sitename{
   display:block;
   font-size:.94rem;
@@ -247,13 +254,16 @@ body{
   text-indent:.42em;
   color:var(--ink-soft);
   text-decoration:none;
-  margin-bottom:9vh;
+  margin-bottom:clamp(28px,5vh,44px);
+  font-family:var(--serif);
 }
 .sitename:hover{color:var(--ink)}
 
 /* 首页：条目之间的留白 = 相隔的天数 */
 .index{list-style:none;margin:0;padding:0}
-.index li{display:flex;gap:1.4em;align-items:baseline}
+.index li{display:grid;grid-template-columns:3em minmax(0,1fr);column-gap:12px;align-items:baseline;margin:var(--gap,0) 0 0;line-height:1.42}
+.index a{justify-self:start}
+.index li.year{display:block}
 .index time{
   flex:none;
   font-size:.8rem;
@@ -272,24 +282,25 @@ body{
   font-size:.8rem;
   letter-spacing:.2em;
   color:var(--ink-faint);
-  margin:0 0 1.6em;
+  margin:0 0 13px;
   font-variant-numeric:tabular-nums;
 }
 .year:not(:first-child){margin-top:2.4em}
 
 /* 文章 */
 article h1{
-  font-size:1.34rem;
+  font-size:1.625rem;
+  color:var(--ink-title);
   font-weight:normal;
-  line-height:1.6;
+  line-height:1.42;
   margin:0 0 .5em;
   letter-spacing:.02em;
 }
-.dateline{
+article .dateline{
   font-size:.8rem;
   letter-spacing:.06em;
   color:var(--ink-faint);
-  margin:0 0 3.4em;
+  margin:0 0 1.55rem;
   font-variant-numeric:tabular-nums;
 }
 article p{margin:0 0 1.5em}
@@ -316,7 +327,7 @@ hr{border:0;border-top:1px solid var(--rule);margin:3.4em 0}
 ul,ol{padding-left:1.3em;margin:0 0 1.5em}
 li{margin-bottom:.4em}
 
-.foot{margin-top:9vh;font-size:.8rem;letter-spacing:.06em}
+.foot{margin-top:clamp(32px,6vh,56px);font-size:.8rem;letter-spacing:.06em}
 .foot a{color:var(--ink-faint);text-decoration:none}
 .foot a:hover{color:var(--ink)}
 
@@ -325,8 +336,11 @@ a:focus-visible,.sitename:focus-visible{
 
 @media(max-width:600px){
   body{font-size:17px;line-height:1.85}
-  .wrap{padding:8vh 1.35rem 18vh}
-  .index li{gap:1em}
+  .wrap{padding:40px 21px 9vh}
+  .masthead{margin-bottom:19px;padding-bottom:15px}
+  .masthead h1{font-size:30px}
+  .index li:not(.year){column-gap:9px;margin-top:calc(var(--gap,0px) * .82)}
+  article h1{font-size:1.5rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -351,7 +365,8 @@ def page(title, body):
 # ─────────────────────────────────────────────
 
 def gap_for(days):
-    return int(max(GAP_MIN, min(GAP_MAX, round(days * DAYS_TO_PX))))
+    days = max(0, days)
+    return min(GAP_MAX, round(GAP_MIN + 30 * days / (days + 24)))
 
 
 def build():
@@ -376,7 +391,7 @@ def build():
             last_year = p.date.year
             style = ""
         else:
-            style = ' style="margin-top:%dpx"' % gap_for((prev.date - p.date).days)
+            style = ' style="--gap:%dpx"' % gap_for((prev.date - p.date).days)
         rows.append(
             '<li%s><time datetime="%s">%s</time>'
             '<a href="%s">%s</a></li>' % (
@@ -384,13 +399,12 @@ def build():
                 p.url, html.escape(p.display_title)))
         prev = p
 
-    home = ('<span class="sitename">%s</span>\n<ul class="index">\n%s\n</ul>'
-            % (html.escape(SITE_TITLE), "\n".join(rows)))
+    masthead = ('<header class="masthead"><div class="imprint" lang="en">%s</div>'
+                '<h1>%s</h1><p>%s</p></header>' % (
+                    html.escape(SITE_ENGLISH_TITLE), html.escape(SITE_TITLE), html.escape(SITE_SUBTITLE)))
+    home = masthead + ('\n<ul class="index" aria-label="文章目录">\n%s\n</ul>' % "\n".join(rows))
     if not posts:
-        home = ('<span class="sitename">%s</span>\n'
-                '<p style="color:var(--ink-faint)">还没有东西。'
-                '在 posts/ 里放一个 .md 文件，再跑一次 build.py。</p>'
-                % html.escape(SITE_TITLE))
+        home = masthead + '<p style="color:var(--ink-faint)">还没有东西。</p>'
     write(os.path.join(OUT_DIR, "index.html"), page(SITE_TITLE, home))
 
     # 文章页
